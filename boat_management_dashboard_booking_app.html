@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kandhu Partner — Boat Management & Booking</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              850: '#0f1d32',
+              900: '#0a1628',
+              950: '#060d18',
+            },
+            ocean: {
+              50: '#effafd',
+              100: '#d7f2f8',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 20px -2px rgba(10, 22, 40, 0.05);
+    }
+    .nav-active {
+      background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px -4px rgba(8, 145, 178, 0.45);
+    }
+    .calendar-cell {
+      min-height: 82px;
+      transition: all 0.15s ease;
+    }
+    @media (max-width: 640px) {
+      .calendar-cell { min-height: 62px; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-navy-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen" class="fixed inset-0 z-50 bg-navy-950 flex flex-col items-center justify-center text-white transition-opacity duration-300">
+    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 mb-4 animate-pulse">
+      <i data-lucide="anchor" class="w-8 h-8 text-white"></i>
+    </div>
+    <p class="text-sm font-medium text-cyan-100 tracking-wide">Connecting to Boat Hub...</p>
+  </div>
+
+  <!-- AUTH / LOGIN SCREEN -->
+  <div id="auth-screen" class="hidden min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+    <!-- Subtle ocean glow -->
+    <div class="absolute -top-32 -right-32 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -left-32 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8 relative z-10">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-700 flex items-center justify-center shadow-md shadow-cyan-600/30 text-white">
+          <i data-lucide="ship" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 id="auth-boat-name" class="text-xl font-extrabold text-navy-900 tracking-tight">Kandhu Speedboat</h1>
+          <p class="text-xs font-medium text-slate-500">3-Partner Fishing Boat Hub</p>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+        Sign in with your authorized Google email to view the live booking calendar, log monthly expenses, and track partner settlements.
+      </p>
+
+      <!-- Google Sign-In Button -->
+      <button id="btn-google-signin" type="button" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 font-semibold py-3.5 px-4 rounded-2xl border border-slate-200 shadow-sm transition mb-4">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="relative flex py-3 items-center">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Or Quick Demo Preview</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 mb-3 text-center">Preview instantly as any partner without configuring Google OAuth:</p>
+
+      <div class="grid grid-cols-3 gap-2.5" id="demo-partner-buttons">
+        <button type="button" data-demo-id="shan" class="demo-btn flex flex-col items-center p-3 rounded-2xl border border-slate-200 hover:border-cyan-500 hover:bg-cyan-50/50 transition group">
+          <div class="w-9 h-9 rounded-full bg-cyan-100 text-cyan-700 font-bold flex items-center justify-center text-sm mb-1.5 group-hover:scale-105 transition">S</div>
+          <span class="text-xs font-semibold text-slate-800">Shan</span>
+          <span class="text-[10px] text-cyan-700 font-medium">Admin</span>
+        </button>
+        <button type="button" data-demo-id="amir" class="demo-btn flex flex-col items-center p-3 rounded-2xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition group">
+          <div class="w-9 h-9 rounded-full bg-teal-100 text-teal-700 font-bold flex items-center justify-center text-sm mb-1.5 group-hover:scale-105 transition">A</div>
+          <span class="text-xs font-semibold text-slate-800">Amir</span>
+          <span class="text-[10px] text-teal-700 font-medium">Co-Owner</span>
+        </button>
+        <button type="button" data-demo-id="mirzaq" class="demo-btn flex flex-col items-center p-3 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 transition group">
+          <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm mb-1.5 group-hover:scale-105 transition">M</div>
+          <span class="text-xs font-semibold text-slate-800">Mirzaq</span>
+          <span class="text-[10px] text-indigo-700 font-medium">Co-Owner</span>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-400 mt-5 text-center flex items-center justify-center gap-1.5">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+        Strict partner email allowlist enabled
+      </p>
+    </div>
+  </div>
+
+  <!-- ACCESS DENIED SCREEN -->
+  <div id="access-denied-screen" class="hidden min-h-screen bg-navy-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="shield-alert" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-xl font-bold text-navy-900 mb-2">Access Denied</h2>
+      <p class="text-sm text-slate-600 mb-2">
+        Your email (<span id="denied-email" class="font-semibold text-slate-900"></span>) is not authorized in the Boat Partner Settings allowlist.
+      </p>
+      <p class="text-xs text-slate-500 mb-6">
+        Ask the Admin (Shan) to add your Google email address in <strong>Settings → Partner Management</strong>.
+      </p>
+      <button id="btn-denied-signout" class="w-full bg-navy-900 hover:bg-navy-850 text-white font-semibold py-3 px-4 rounded-2xl transition">
+        Sign Out & Try Another Account
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-navy-900 text-slate-300 border-r border-slate-800 z-30">
+      <div class="p-6 flex items-center gap-3 border-b border-slate-800/80">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20">
+          <i data-lucide="anchor" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-white font-bold text-base truncate js-boat-name">Kandhu Speedboat</h1>
+          <div class="flex items-center gap-1.5">
+            <span id="sync-dot-desktop" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="sync-label-desktop" class="text-[11px] text-slate-400">Live Sync</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button data-nav="bookings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i> Booking Schedule
+        </button>
+        <button data-nav="expenses" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition">
+          <i data-lucide="receipt" class="w-4 h-4"></i> Expenses Tracker
+        </button>
+        <button data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition">
+          <i data-lucide="settings" class="w-4 h-4"></i> Settings & Partners
+        </button>
+      </nav>
+
+      <!-- Active Partner Footer -->
+      <div class="p-4 border-t border-slate-800/80">
+        <div class="bg-slate-800/60 rounded-2xl p-3 flex items-center gap-3 mb-2">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center text-sm shrink-0">S</div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-name" class="text-sm font-semibold text-white truncate">Shan</p>
+            <p id="sidebar-user-role" class="text-[11px] text-cyan-400 font-medium truncate">Admin</p>
+          </div>
+        </div>
+        <button id="btn-signout-desktop" class="w-full flex items-center justify-center gap-2 text-xs font-medium text-slate-400 hover:text-rose-400 py-2 rounded-xl hover:bg-slate-800/50 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-8">
+      <!-- TOP BAR -->
+      <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-700 flex items-center justify-center text-white shrink-0">
+            <i data-lucide="anchor" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-navy-900 truncate">Dashboard</h2>
+            <p class="text-[11px] text-slate-500 hidden sm:block"><span class="js-boat-name">Kandhu Speedboat</span> • 3-Partner Hub</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Currency Toggle -->
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" role="group" aria-label="Currency toggle">
+            <button type="button" data-currency="MVR" class="currency-toggle-btn px-2.5 py-1 text-xs font-bold rounded-lg transition bg-white text-navy-900 shadow-sm">MVR</button>
+            <button type="button" data-currency="USD" class="currency-toggle-btn px-2.5 py-1 text-xs font-bold rounded-lg transition text-slate-500 hover:text-slate-800">USD</button>
+          </div>
+
+          <!-- Mobile Sign Out -->
+          <button id="btn-signout-mobile" class="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-rose-600 transition" title="Sign Out">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN VIEWS CONTAINER -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="space-y-6">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">Monthly Expenses</span>
+                <div class="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+              </div>
+              <p id="kpi-total-expenses" class="text-lg sm:text-2xl font-extrabold text-navy-900 tracking-tight">MVR 0</p>
+              <p id="kpi-month-label" class="text-[11px] text-slate-400 mt-1 font-medium">Current Month</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">1/3 Partner Share</span>
+                <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center"><i data-lucide="pie-chart" class="w-4 h-4"></i></div>
+              </div>
+              <p id="kpi-partner-share" class="text-lg sm:text-2xl font-extrabold text-navy-900 tracking-tight">MVR 0</p>
+              <p class="text-[11px] text-slate-400 mt-1 font-medium">Equal 3-way split</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">Upcoming Trips</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="compass" class="w-4 h-4"></i></div>
+              </div>
+              <p id="kpi-upcoming-trips" class="text-lg sm:text-2xl font-extrabold text-navy-900 tracking-tight">0</p>
+              <p class="text-[11px] text-slate-400 mt-1 font-medium">Scheduled ahead</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">Your Net Balance</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4"></i></div>
+              </div>
+              <p id="kpi-my-balance" class="text-lg sm:text-2xl font-extrabold text-emerald-600 tracking-tight">MVR 0</p>
+              <p id="kpi-my-balance-sub" class="text-[11px] text-slate-400 mt-1 font-medium">All settled</p>
+            </div>
+          </div>
+
+          <!-- Settlement + Partner Balances Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6">
+            <!-- Who Owes Whom -->
+            <div class="lg:col-span-3 glass-card rounded-2xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-navy-900">Who Owes Whom</h3>
+                  <p class="text-xs text-slate-500">Automated minimum-transfer settlement for <span id="settlement-month-label">this month</span></p>
+                </div>
+                <span class="text-[11px] font-semibold bg-cyan-50 text-cyan-700 px-2.5 py-1 rounded-full">Auto-Calc</span>
+              </div>
+              <div id="settlement-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Partner Contributions -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6">
+              <h3 class="text-sm sm:text-base font-bold text-navy-900 mb-1">Partner Ledger</h3>
+              <p class="text-xs text-slate-500 mb-4">Paid vs. fair 1/3 share</p>
+              <div id="partner-ledger-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Upcoming Bookings & Recent Expenses -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <div class="glass-card rounded-2xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm sm:text-base font-bold text-navy-900">Upcoming Bookings</h3>
+                <button data-nav-jump="bookings" class="text-xs font-semibold text-cyan-600 hover:text-cyan-700">View Calendar →</button>
+              </div>
+              <div id="dashboard-upcoming-bookings" class="space-y-2.5"></div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm sm:text-base font-bold text-navy-900">Recent Expenses</h3>
+                <button data-nav-jump="expenses" class="text-xs font-semibold text-cyan-600 hover:text-cyan-700">View All →</button>
+              </div>
+              <div id="dashboard-recent-expenses" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. BOOKINGS SCHEDULE VIEW -->
+        <section id="view-bookings" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="cal-prev" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <h3 id="cal-month-title" class="text-base sm:text-lg font-bold text-navy-900 min-w-[150px] text-center">December 2026</h3>
+              <button id="cal-next" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              <button id="cal-today" class="ml-1 px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-700">Today</button>
+            </div>
+            <button id="btn-new-booking" class="js-write-only inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-cyan-600/25 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Book Boat
+            </button>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Morning (05:00–12:00)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> Afternoon (13:00–19:00)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Full Day (05:00–19:00)</span>
+          </div>
+
+          <!-- Calendar Grid -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 py-2.5">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
+          </div>
+
+          <!-- Selected Month Bookings List -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <h3 class="text-sm sm:text-base font-bold text-navy-900 mb-3">All Bookings This Month</h3>
+            <div id="bookings-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- 3. EXPENSES TRACKER VIEW -->
+        <section id="view-expenses" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <label for="expense-month-filter" class="text-xs font-semibold text-slate-500">Month:</label>
+              <input type="month" id="expense-month-filter" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+            <button id="btn-new-expense" class="js-write-only inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-cyan-600/25 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Expense
+            </button>
+          </div>
+
+          <!-- Category Summary -->
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-navy-900">Category Breakdown</h3>
+              <span id="expense-total-badge" class="text-xs font-bold bg-navy-900 text-white px-2.5 py-1 rounded-full">MVR 0</span>
+            </div>
+            <div id="category-breakdown" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <!-- Expenses Table / Cards -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold text-navy-900">Expense Log</h3>
+              <span class="text-xs text-slate-500">Auto 1/3 split per entry</span>
+            </div>
+            <div id="expenses-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
+        <!-- 4. SETTINGS & PARTNERS VIEW -->
+        <section id="view-settings" class="hidden space-y-6">
+          <!-- General Boat Settings -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <h3 class="text-base font-bold text-navy-900 mb-1">Boat & Currency Settings</h3>
+            <p class="text-xs text-slate-500 mb-4">Changes sync in real-time to all three partners.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Boat Name</label>
+                <input type="text" id="setting-boat-name" class="js-admin-input w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Exchange Rate (1 USD = ? MVR)</label>
+                <input type="number" step="0.01" id="setting-usd-rate" class="js-admin-input w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Partner Management -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-navy-900">Partner Access & Roles</h3>
+                <p class="text-xs text-slate-500">Only emails listed below can sign in with Google.</p>
+              </div>
+              <button id="btn-add-partner" type="button" class="js-admin-only inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Partner
+              </button>
+            </div>
+
+            <!-- Role legend -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-xs">
+              <div class="bg-cyan-50/70 border border-cyan-100 rounded-xl p-3">
+                <span class="font-bold text-cyan-800">Admin</span>
+                <p class="text-cyan-700/80 mt-0.5">Full access including Settings, partner emails & roles.</p>
+              </div>
+              <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3">
+                <span class="font-bold text-teal-800">Co-Owner</span>
+                <p class="text-teal-700/80 mt-0.5">Can create, edit & delete bookings and expenses.</p>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <span class="font-bold text-slate-700">Viewer</span>
+                <p class="text-slate-500 mt-0.5">Read-only access to schedule, ledger & reports.</p>
+              </div>
+            </div>
+
+            <div id="settings-partners-list" class="space-y-4"></div>
+
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100">
+              <p id="settings-permission-note" class="text-xs text-slate-500"></p>
+              <button id="btn-save-settings" type="button" class="js-admin-only w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-navy-900 hover:bg-navy-850 text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-md transition">
+                <i data-lucide="save" class="w-4 h-4"></i> Save Changes
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-lg border-t border-slate-200 z-30 flex items-center justify-around px-2 py-1.5">
+      <button data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-slate-500 transition">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Dashboard</span>
+      </button>
+      <button data-nav="bookings" class="mobile-nav-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-slate-500 transition">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Schedule</span>
+      </button>
+      <button data-nav="expenses" class="mobile-nav-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-slate-500 transition">
+        <i data-lucide="receipt" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Expenses</span>
+      </button>
+      <button data-nav="settings" class="mobile-nav-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-slate-500 transition">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: BOOKING -->
+  <div id="modal-booking" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-booking-title" class="text-base font-bold text-navy-900">New Boat Booking</h3>
+        <button data-close-modal="modal-booking" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-booking" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="booking-id" />
+        <div id="booking-conflict-alert" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium p-3 rounded-xl flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span id="booking-conflict-text">Conflict detected.</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Trip Date</label>
+            <input type="date" id="booking-date" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Time Slot</label>
+            <select id="booking-slot" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <option value="Morning">Morning (05:00 – 12:00)</option>
+              <option value="Afternoon">Afternoon (13:00 – 19:00)</option>
+              <option value="Full Day">Full Day (05:00 – 19:00)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Trip Title / Destination</label>
+          <input type="text" id="booking-title" required placeholder="e.g., North Malé Reef Trolling" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Booked By (Partner)</label>
+          <select id="booking-partner" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Notes (optional)</label>
+          <textarea id="booking-notes" rows="2" placeholder="Bait plan, guests, fuel level..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <button type="button" id="btn-delete-booking" class="hidden text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2.5 rounded-xl transition">Cancel Booking</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" data-close-modal="modal-booking" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Close</button>
+            <button type="submit" id="btn-save-booking" class="px-5 py-2.5 text-sm font-semibold bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl shadow-md transition">Save Booking</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPENSE -->
+  <div id="modal-expense" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-expense-title" class="text-base font-bold text-navy-900">Add Boat Expense</h3>
+        <button data-close-modal="modal-expense" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-expense" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="expense-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Date</label>
+            <input type="date" id="expense-date" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Category</label>
+            <select id="expense-category" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <option value="Fuel">Fuel</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Bait & Ice">Bait & Ice</option>
+              <option value="Crew/Skipper">Crew/Skipper</option>
+              <option value="Mooring/Slip">Mooring/Slip</option>
+              <option value="Gear & Tackle">Gear & Tackle</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Amount</label>
+            <input type="number" step="0.01" min="0.01" id="expense-amount" required placeholder="0.00" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Currency</label>
+            <select id="expense-currency" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <option value="MVR">MVR</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Description</label>
+          <input type="text" id="expense-desc" required placeholder="e.g., 120L Petrol fill-up at Hulhumalé" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Paid By</label>
+          <select id="expense-paidby" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+        </div>
+
+        <div class="bg-cyan-50 border border-cyan-100 rounded-xl p-3 flex items-center justify-between text-xs">
+          <span class="font-medium text-cyan-800">Equal 3-way split (per partner):</span>
+          <span id="expense-split-preview" class="font-bold text-cyan-900">MVR 0.00</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <button type="button" id="btn-delete-expense" class="hidden text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2.5 rounded-xl transition">Delete</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" data-close-modal="modal-expense" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Close</button>
+            <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl shadow-md transition">Save Expense</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCRIPT (Firebase + State + UI) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously,
+      signInWithCustomToken, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc,
+      collection, onSnapshot, getDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. DEFAULT SEED DATA (Shan, Amir, Mirzaq)
+    // =========================================================================
+    const DEFAULT_SETTINGS = {
+      boatName: "Kandhu Speedboat",
+      usdToMvr: 15.42,
+      partners: [
+        { id: "shan", name: "Shan", emails: ["ikxsan@gmail.com", "ikxsansto@gmail.com"], role: "Admin" },
+        { id: "amir", name: "Amir", emails: ["ahmed.aamir@gmail.com"], role: "Co-Owner" },
+        { id: "mirzaq", name: "Mirzaq", emails: ["mirzaq@gmail.com"], role: "Co-Owner" }
+      ]
+    };
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const currentMonthStr = todayStr.slice(0, 7);
+
+    const addDays = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    };
+
+    const DEFAULT_EXPENSES = [
+      { id: "exp-1", date: `${currentMonthStr}-02`, category: "Fuel", description: "140L Petrol fill-up at Hulhumalé Fuel Jetty", amount: 2150, currency: "MVR", paidBy: "shan" },
+      { id: "exp-2", date: `${currentMonthStr}-05`, category: "Bait & Ice", description: "Live bait & 3 blocks crushed ice", amount: 480, currency: "MVR", paidBy: "amir" },
+      { id: "exp-3", date: `${currentMonthStr}-09`, category: "Gear & Tackle", description: "Trolling lures & fluorocarbon leader", amount: 85, currency: "USD", paidBy: "mirzaq" },
+      { id: "exp-4", date: `${currentMonthStr}-12`, category: "Mooring/Slip", description: "Monthly lagoon mooring fee", amount: 1500, currency: "MVR", paidBy: "shan" },
+    ];
+
+    const DEFAULT_BOOKINGS = [
+      { id: "bk-1", date: addDays(1), slot: "Morning", title: "North Malé Reef Jigging", partnerId: "shan", notes: "Leave jetty at 05:15 sharp." },
+      { id: "bk-2", date: addDays(3), slot: "Full Day", title: "Vaavu Atoll Tuna Trolling", partnerId: "amir", notes: "Extra ice cooler onboard." },
+      { id: "bk-3", date: addDays(6), slot: "Afternoon", title: "Sunset Casting Trip", partnerId: "mirzaq", notes: "Bringing 2 friends." },
+    ];
+
+    // =========================================================================
+    // 2. FIREBASE INITIALIZATION (Graceful fallback to local demo mode)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kandhu-boat-hub';
+    let firebaseReady = false;
+    let db = null;
+    let auth = null;
+    let unsubSettings = null, unsubBookings = null, unsubExpenses = null;
+
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        firebaseReady = true;
+      }
+    } catch (e) {
+      console.warn("Firebase init skipped; running in interactive Demo Mode:", e);
+    }
+
+    // =========================================================================
+    // 3. APP STATE
+    // =========================================================================
+    const state = {
+      user: null,          // Firebase user object or demo stub
+      activePartner: null, // Matched partner from settings.partners
+      isDemo: false,
+      currency: "MVR",     // Display currency toggle
+      activeView: "dashboard",
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      expenseMonth: currentMonthStr,
+      settings: structuredClone(DEFAULT_SETTINGS),
+      bookings: structuredClone(DEFAULT_BOOKINGS),
+      expenses: structuredClone(DEFAULT_EXPENSES),
+    };
+
+    // =========================================================================
+    // 4. UTILITIES
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg, type = "success") => {
+      const el = document.createElement("div");
+      const colors = type === "error"
+        ? "bg-rose-600 text-white"
+        : type === "info"
+        ? "bg-navy-900 text-white"
+        : "bg-emerald-600 text-white";
+      el.className = `${colors} pointer-events-auto text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `<span>${msg}</span>`;
+      $("toast-container").appendChild(el);
+      requestAnimationFrame(() => el.classList.remove("translate-y-2", "opacity-0"));
+      setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    };
+
+    const convertAmount = (amount, fromCurrency, toCurrency) => {
+      const rate = Number(state.settings.usdToMvr) || 15.42;
+      if (fromCurrency === toCurrency) return Number(amount);
+      if (fromCurrency === "USD" && toCurrency === "MVR") return Number(amount) * rate;
+      if (fromCurrency === "MVR" && toCurrency === "USD") return Number(amount) / rate;
+      return Number(amount);
+    };
+
+    const fmtMoney = (amount, currency = state.currency) => {
+      const val = Number(amount) || 0;
+      const formatted = val.toLocaleString("en-US", { minimumFractionDigits: currency === "USD" ? 2 : 0, maximumFractionDigits: 2 });
+      return `${currency} ${formatted}`;
+    };
+
+    const getPartnerById = (id) => state.settings.partners.find(p => p.id === id) || { id, name: "Partner", role: "Co-Owner" };
+    const findPartnerByEmail = (email) => {
+      if (!email) return null;
+      const lower = email.trim().toLowerCase();
+      return state.settings.partners.find(p => (p.emails || []).some(e => e.trim().toLowerCase() === lower)) || null;
+    };
+
+    const canWrite = () => state.activePartner && (state.activePartner.role === "Admin" || state.activePartner.role === "Co-Owner");
+    const isAdmin = () => state.activePartner && state.activePartner.role === "Admin";
+
+    const getMonthName = (year, monthIdx) =>
+      new Date(year, monthIdx, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+    // Slot conflict rule
+    const slotsConflict = (slotA, slotB) => {
+      if (slotA === "Full Day" || slotB === "Full Day") return true;
+      return slotA === slotB;
+    };
+
+    const findBookingConflict = (date, slot, excludeId = null) => {
+      return state.bookings.find(b => b.id !== excludeId && b.date === date && slotsConflict(b.slot, slot)) || null;
+    };
+
+    // Settlement algorithm (minimum transfers)
+    const computeSettlements = (monthExpenses) => {
+      const partners = state.settings.partners;
+      if (!partners.length) return { total: 0, share: 0, ledger: [], transfers: [] };
+
+      const total = monthExpenses.reduce((sum, e) => sum + convertAmount(e.amount, e.currency, state.currency), 0);
+      const share = total / partners.length;
+
+      const ledger = partners.map(p => {
+        const paid = monthExpenses
+          .filter(e => e.paidBy === p.id)
+          .reduce((sum, e) => sum + convertAmount(e.amount, e.currency, state.currency), 0);
+        return { partner: p, paid, net: paid - share };
+      });
+
+      const debtors = ledger.filter(x => x.net < -0.01).map(x => ({ name: x.partner.name, amount: -x.net })).sort((a, b) => b.amount - a.amount);
+      const creditors = ledger.filter(x => x.net > 0.01).map(x => ({ name: x.partner.name, amount: x.net })).sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const amt = Math.min(debtors[i].amount, creditors[j].amount);
+        if (amt > 0.01) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, amount: amt });
+        }
+        debtors[i].amount -= amt;
+        creditors[j].amount -= amt;
+        if (debtors[i].amount <= 0.01) i++;
+        if (creditors[j].amount <= 0.01) j++;
+      }
+
+      return { total, share, ledger, transfers };
+    };
+
+    // =========================================================================
+    // 5. FIRESTORE REAL-TIME SYNC
+    // =========================================================================
+    const attachFirestoreListeners = () => {
+      if (!firebaseReady || !db) return;
+      detachFirestoreListeners();
+
+      const settingsRef = doc(db, "artifacts", appId, "public", "data", "config", "main");
+      const bookingsCol = collection(db, "artifacts", appId, "public", "data", "bookings");
+      const expensesCol = collection(db, "artifacts", appId, "public", "data", "expenses");
+
+      unsubSettings = onSnapshot(settingsRef, async (snap) => {
+        if (snap.exists()) {
+          state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+          if (!Array.isArray(state.settings.partners) || !state.settings.partners.length) {
+            state.settings.partners = structuredClone(DEFAULT_SETTINGS.partners);
+          }
+        } else {
+          // Seed defaults once
+          try { await setDoc(settingsRef, DEFAULT_SETTINGS); } catch (err) { console.warn(err); }
+        }
+        // Keep activePartner role fresh if changed by Admin
+        if (state.activePartner) {
+          const updated = state.settings.partners.find(p => p.id === state.activePartner.id);
+          if (updated) state.activePartner = updated;
+        }
+        renderAll();
+      }, (err) => console.warn("Settings sync error:", err));
+
+      unsubBookings = onSnapshot(bookingsCol, (snap) => {
+        state.bookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.warn("Bookings sync error:", err));
+
+      unsubExpenses = onSnapshot(expensesCol, (snap) => {
+        state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.warn("Expenses sync error:", err));
+    };
+
+    const detachFirestoreListeners = () => {
+      if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+      if (unsubBookings) { unsubBookings(); unsubBookings = null; }
+      if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
+    };
+
+    // =========================================================================
+    // 6. AUTHENTICATION FLOW
+    // =========================================================================
+    const showScreen = (id) => {
+      ["loading-screen", "auth-screen", "access-denied-screen", "app-shell"].forEach(s => {
+        $(s).classList.toggle("hidden", s !== id);
+      });
+    };
+
+    const enterAppAsPartner = (partner, isDemo = false) => {
+      state.activePartner = partner;
+      state.isDemo = isDemo;
+      $("sidebar-user-name").textContent = partner.name;
+      $("sidebar-user-role").textContent = isDemo ? `${partner.role} (Demo)` : partner.role;
+      $("sidebar-avatar").textContent = partner.name.charAt(0).toUpperCase();
+      $("sync-dot-desktop").className = `w-1.5 h-1.5 rounded-full ${firebaseReady && !isDemo ? "bg-emerald-400" : "bg-amber-400"}`;
+      $("sync-label-desktop").textContent = firebaseReady && !isDemo ? "Live Sync" : "Preview Mode";
+      showScreen("app-shell");
+      renderAll();
+      lucide.createIcons();
+    };
+
+    // Google Sign-In handler
+    $("btn-google-signin").addEventListener("click", async () => {
+      if (!firebaseReady || !auth) {
+        toast("Google Sign-In requires Firebase config. Use a Demo Partner below to preview!", "info");
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        // Fetch latest settings before checking allowlist
+        try {
+          const settingsRef = doc(db, "artifacts", appId, "public", "data", "config", "main");
+          const snap = await getDoc(settingsRef);
+          if (snap.exists()) state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+        } catch (_) {}
+
+        const matched = findPartnerByEmail(user.email);
+        if (!matched) {
+          $("denied-email").textContent = user.email;
+          showScreen("access-denied-screen");
+          return;
+        }
+        state.user = user;
+        attachFirestoreListeners();
+        enterAppAsPartner(matched, false);
+        toast(`Welcome aboard, ${matched.name}!`);
+      } catch (err) {
+        toast(err.message || "Sign-in cancelled", "error");
+      }
+    });
+
+    // Demo Partner buttons
+    document.querySelectorAll(".demo-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.demoId;
+        const partner = getPartnerById(id);
+        if (firebaseReady && auth && !auth.currentUser) {
+          try {
+            if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(auth);
+            }
+            attachFirestoreListeners();
+          } catch (e) {
+            console.warn("Demo anonymous auth skipped:", e);
+          }
+        }
+        enterAppAsPartner(partner, true);
+        toast(`Previewing as ${partner.name} (${partner.role})`, "info");
+      });
+    });
+
+    const handleSignOut = async () => {
+      detachFirestoreListeners();
+      state.activePartner = null;
+      state.user = null;
+      if (firebaseReady && auth) {
+        try { await signOut(auth); } catch (_) {}
+      }
+      showScreen("auth-screen");
+    };
+    $("btn-signout-desktop").addEventListener("click", handleSignOut);
+    $("btn-signout-mobile").addEventListener("click", handleSignOut);
+    $("btn-denied-signout").addEventListener("click", handleSignOut);
+
+    // =========================================================================
+    // 7. NAVIGATION & CURRENCY TOGGLE
+    // =========================================================================
+    const switchView = (view) => {
+      state.activeView = view;
+      const titles = { dashboard: "Dashboard", bookings: "Booking Schedule", expenses: "Expenses Tracker", settings: "Settings & Partners" };
+      $("page-title").textContent = titles[view] || "Dashboard";
+      ["dashboard", "bookings", "expenses", "settings"].forEach(v => {
+        $(`view-${v}`).classList.toggle("hidden", v !== view);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("nav-active", btn.dataset.nav === view);
+      });
+      document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.classList.toggle("text-cyan-600", active);
+        btn.classList.toggle("bg-cyan-50", active);
+        btn.classList.toggle("text-slate-500", !active);
+      });
+      renderAll();
+      lucide.createIcons();
+    };
+
+    document.querySelectorAll("[data-nav]").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.nav));
+    });
+    document.querySelectorAll("[data-nav-jump]").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.navJump));
+    });
+
+    document.querySelectorAll(".currency-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.currency = btn.dataset.currency;
+        document.querySelectorAll(".currency-toggle-btn").forEach(b => {
+          const active = b.dataset.currency === state.currency;
+          b.className = active
+            ? "currency-toggle-btn px-2.5 py-1 text-xs font-bold rounded-lg transition bg-white text-navy-900 shadow-sm"
+            : "currency-toggle-btn px-2.5 py-1 text-xs font-bold rounded-lg transition text-slate-500 hover:text-slate-800";
+        });
+        renderAll();
+      });
+    });
+
+    // =========================================================================
+    // 8. RENDER FUNCTIONS
+    // =========================================================================
+    const renderAll = () => {
+      // Boat names
+      document.querySelectorAll(".js-boat-name").forEach(el => el.textContent = state.settings.boatName);
+      $("auth-boat-name").textContent = state.settings.boatName;
+
+      // Role-based UI gating
+      document.querySelectorAll(".js-write-only").forEach(el => el.classList.toggle("hidden", !canWrite()));
+      document.querySelectorAll(".js-admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin()));
+      document.querySelectorAll(".js-admin-input").forEach(el => el.disabled = !isAdmin());
+
+      renderDashboard();
+      renderCalendarAndBookings();
+      renderExpenses();
+      if (state.activeView === "settings") renderSettings();
+      lucide.createIcons();
+    };
+
+    const renderDashboard = () => {
+      const monthExp = state.expenses.filter(e => e.date.startsWith(state.expenseMonth));
+      const { total, share, ledger, transfers } = computeSettlements(monthExp);
+      const upcoming = state.bookings
+        .filter(b => b.date >= todayStr)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      $("kpi-total-expenses").textContent = fmtMoney(total);
+      $("kpi-partner-share").textContent = fmtMoney(share);
+      $("kpi-month-label").textContent = state.expenseMonth;
+      $("settlement-month-label").textContent = state.expenseMonth;
+      $("kpi-upcoming-trips").textContent = upcoming.length;
+
+      const myRow = ledger.find(r => r.partner.id === state.activePartner?.id);
+      const myNet = myRow ? myRow.net : 0;
+      const myBalEl = $("kpi-my-balance");
+      myBalEl.textContent = (myNet > 0.01 ? "+" : "") + fmtMoney(myNet);
+      myBalEl.className = `text-lg sm:text-2xl font-extrabold tracking-tight ${myNet > 0.01 ? "text-emerald-600" : myNet < -0.01 ? "text-rose-600" : "text-navy-900"}`;
+      $("kpi-my-balance-sub").textContent = myNet > 0.01 ? "Others owe you" : myNet < -0.01 ? "You owe partners" : "All settled";
+
+      // Who owes whom
+      const setList = $("settlement-list");
+      if (!transfers.length) {
+        setList.innerHTML = `<div class="bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-2xl p-4 text-sm font-medium flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Everyone is settled up for ${state.expenseMonth}!</div>`;
+      } else {
+        setList.innerHTML = transfers.map(t => `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-2xl p-3.5 sm:p-4">
+            <div class="flex items-center gap-2.5 text-sm">
+              <span class="font-bold text-rose-600">${t.from}</span>
+              <span class="text-slate-400 flex items-center gap-1 text-xs font-medium">owes <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
+              <span class="font-bold text-emerald-600">${t.to}</span>
+            </div>
+            <span class="font-extrabold text-navy-900 text-sm sm:text-base">${fmtMoney(t.amount)}</span>
+          </div>
+        `).join("");
+      }
+
+      // Partner Ledger
+      $("partner-ledger-list").innerHTML = ledger.map(r => {
+        const badgeColor = r.net > 0.01 ? "text-emerald-700 bg-emerald-50" : r.net < -0.01 ? "text-rose-700 bg-rose-50" : "text-slate-600 bg-slate-100";
+        return `
+          <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center">${r.partner.name.charAt(0).toUpperCase()}</div>
+              <div>
+                <p class="text-sm font-semibold text-navy-900">${r.partner.name}</p>
+                <p class="text-[11px] text-slate-500">Paid ${fmtMoney(r.paid)}</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeColor}">${r.net > 0.01 ? "+" : ""}${fmtMoney(r.net)}</span>
+          </div>
+        `;
+      }).join("");
+
+      // Upcoming bookings preview
+      const upEl = $("dashboard-upcoming-bookings");
+      if (!upcoming.length) {
+        upEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No upcoming trips scheduled yet.</p>`;
+      } else {
+        upEl.innerHTML = upcoming.slice(0, 4).map(b => {
+          const p = getPartnerById(b.partnerId);
+          const slotDot = b.slot === "Morning" ? "bg-amber-400" : b.slot === "Afternoon" ? "bg-cyan-500" : "bg-indigo-600";
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition cursor-pointer" onclick="window.openEditBooking('${b.id}')">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full ${slotDot} shrink-0"></span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-navy-900 truncate">${b.title}</p>
+                  <p class="text-[11px] text-slate-500">${b.date} • ${b.slot} • ${p.name}</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Recent expenses preview
+      const recEl = $("dashboard-recent-expenses");
+      const recent = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+      if (!recent.length) {
+        recEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No expenses logged yet.</p>`;
+      } else {
+        recEl.innerHTML = recent.map(e => {
+          const p = getPartnerById(e.paidBy);
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition cursor-pointer" onclick="window.openEditExpense('${e.id}')">
+              <div class="min-w-0 pr-2">
+                <p class="text-sm font-semibold text-navy-900 truncate">${e.description}</p>
+                <p class="text-[11px] text-slate-500">${e.date} • ${e.category} • Paid by ${p.name}</p>
+              </div>
+              <span class="text-sm font-bold text-navy-900 shrink-0">${fmtMoney(convertAmount(e.amount, e.currency, state.currency))}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    };
+
+    const renderCalendarAndBookings = () => {
+      $("cal-month-title").textContent = getMonthName(state.calYear, state.calMonth);
+      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const monthKey = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}`;
+
+      let html = "";
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="calendar-cell bg-slate-50/60"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${monthKey}-${String(d).padStart(2, "0")}`;
+        const isToday = dateStr === todayStr;
+        const dayBookings = state.bookings.filter(b => b.date === dateStr);
+        const pills = dayBookings.map(b => {
+          const cls = b.slot === "Morning"
+            ? "bg-amber-100 text-amber-800"
+            : b.slot === "Afternoon"
+            ? "bg-cyan-100 text-cyan-800"
+            : "bg-indigo-100 text-indigo-800";
+          const p = getPartnerById(b.partnerId);
+          return `<div onclick="event.stopPropagation(); window.openEditBooking('${b.id}')" class="${cls} text-[10px] font-bold px-1.5 py-0.5 rounded-md truncate cursor-pointer hover:opacity-80" title="${b.title} (${p.name})">${b.slot === 'Full Day' ? 'FULL' : b.slot.slice(0,2).toUpperCase()} • ${p.name}</div>`;
+        }).join("");
+
+        html += `
+          <div onclick="window.openNewBooking('${dateStr}')" class="calendar-cell p-1.5 sm:p-2 bg-white hover:bg-cyan-50/40 cursor-pointer flex flex-col gap-1">
+            <span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? "bg-cyan-600 text-white" : "text-slate-700"}">${d}</span>
+            <div class="flex flex-col gap-1 overflow-hidden">${pills}</div>
+          </div>
+        `;
+      }
+      $("calendar-grid").innerHTML = html;
+
+      // Month list
+      const monthBookings = state.bookings
+        .filter(b => b.date.startsWith(monthKey))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const listEl = $("bookings-list");
+      if (!monthBookings.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No bookings in ${getMonthName(state.calYear, state.calMonth)}.</p>`;
+      } else {
+        listEl.innerHTML = monthBookings.map(b => {
+          const p = getPartnerById(b.partnerId);
+          const badge = b.slot === "Morning" ? "bg-amber-100 text-amber-800" : b.slot === "Afternoon" ? "bg-cyan-100 text-cyan-800" : "bg-indigo-100 text-indigo-800";
+          return `
+            <div onclick="window.openEditBooking('${b.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 transition cursor-pointer">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full ${badge}">${b.slot}</span>
+                  <span class="text-sm font-bold text-navy-900">${b.title}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">${b.date} • Booked by <strong>${p.name}</strong>${b.notes ? ` • ${b.notes}` : ""}</p>
+              </div>
+              <span class="text-xs font-semibold text-cyan-700">${canWrite() ? "Edit →" : "View →"}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    };
+
+    const renderExpenses = () => {
+      $("expense-month-filter").value = state.expenseMonth;
+      const monthExp = state.expenses
+        .filter(e => e.date.startsWith(state.expenseMonth))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const total = monthExp.reduce((s, e) => s + convertAmount(e.amount, e.currency, state.currency), 0);
+      $("expense-total-badge").textContent = fmtMoney(total);
+
+      // Categories
+      const cats = {};
+      monthExp.forEach(e => {
+        cats[e.category] = (cats[e.category] || 0) + convertAmount(e.amount, e.currency, state.currency);
+      });
+      const catEntries = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+      $("category-breakdown").innerHTML = catEntries.length
+        ? catEntries.map(([cat, amt]) => `
+            <div class="bg-slate-50 border border-slate-100 rounded-xl p-3">
+              <p class="text-[11px] font-semibold text-slate-500 truncate">${cat}</p>
+              <p class="text-sm font-extrabold text-navy-900 mt-0.5">${fmtMoney(amt)}</p>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-slate-400 col-span-full py-2">No expenses logged for this month.</p>`;
+
+      // Log
+      const listEl = $("expenses-list");
+      if (!monthExp.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No expenses found for ${state.expenseMonth}.</p>`;
+      } else {
+        listEl.innerHTML = monthExp.map(e => {
+          const p = getPartnerById(e.paidBy);
+          const conv = convertAmount(e.amount, e.currency, state.currency);
+          const split = conv / (state.settings.partners.length || 3);
+          return `
+            <div onclick="window.openEditExpense('${e.id}')" class="p-4 sm:px-5 hover:bg-slate-50 transition cursor-pointer flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold bg-cyan-50 text-cyan-700 px-2 py-0.5 rounded-full">${e.category}</span>
+                  <p class="text-sm font-bold text-navy-900 truncate">${e.description}</p>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">${e.date} • Paid by <strong>${p.name}</strong> • 1/3 share: ${fmtMoney(split)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm sm:text-base font-extrabold text-navy-900">${fmtMoney(conv)}</p>
+                ${e.currency !== state.currency ? `<p class="text-[10px] text-slate-400">Orig: ${e.currency} ${Number(e.amount).toLocaleString()}</p>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    };
+
+    const renderSettings = () => {
+      $("setting-boat-name").value = state.settings.boatName;
+      $("setting-usd-rate").value = state.settings.usdToMvr;
+      $("settings-permission-note").textContent = isAdmin()
+        ? "You have Admin rights. Changes sync immediately to all partners."
+        : "Read-only mode: Only Admin (Shan) can modify partners and settings.";
+
+      const disabledAttr = isAdmin() ? "" : "disabled";
+      $("settings-partners-list").innerHTML = state.settings.partners.map((p, idx) => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/60 space-y-3" data-partner-idx="${idx}">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Partner Name</label>
+              <input type="text" ${disabledAttr} value="${p.name}" data-field="name" class="partner-field w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+            <div class="sm:w-44">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Role</label>
+              <select ${disabledAttr} data-field="role" class="partner-field w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="Admin" ${p.role === "Admin" ? "selected" : ""}>Admin</option>
+                <option value="Co-Owner" ${p.role === "Co-Owner" ? "selected" : ""}>Co-Owner</option>
+                <option value="Viewer" ${p.role === "Viewer" ? "selected" : ""}>Viewer</option>
+              </select>
+            </div>
+            ${isAdmin() && state.settings.partners.length > 1 ? `
+              <button type="button" onclick="window.removePartner(${idx})" class="self-end p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Remove partner">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ""}
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Authorized Google Emails (comma-separated)</label>
+            <input type="text" ${disabledAttr} value="${(p.emails || []).join(', ')}" data-field="emails" placeholder="email1@gmail.com, email2@gmail.com" class="partner-field w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+        </div>
+      `).join("");
+    };
+
+    // =========================================================================
+    // 9. MODALS & CRUD HANDLERS
+    // =========================================================================
+    const populatePartnerSelect = (elId, selectedId) => {
+      $(elId).innerHTML = state.settings.partners.map(p =>
+        `<option value="${p.id}" ${p.id === selectedId ? "selected" : ""}>${p.name} (${p.role})</option>`
+      ).join("");
+    };
+
+    document.querySelectorAll("[data-close-modal]").forEach(btn => {
+      btn.addEventListener("click", () => $(btn.dataset.closeModal).classList.add("hidden"));
+    });
+
+    // Calendar navigation
+    $("cal-prev").addEventListener("click", () => {
+      state.calMonth--;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      renderCalendarAndBookings();
+    });
+    $("cal-next").addEventListener("click", () => {
+      state.calMonth++;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendarAndBookings();
+    });
+    $("cal-today").addEventListener("click", () => {
+      const now = new Date();
+      state.calYear = now.getFullYear();
+      state.calMonth = now.getMonth();
+      renderCalendarAndBookings();
+    });
+
+    $("expense-month-filter").addEventListener("change", (e) => {
+      if (e.target.value) { state.expenseMonth = e.target.value; renderAll(); }
+    });
+
+    // Booking conflict live check
+    const checkBookingConflictUI = () => {
+      const date = $("booking-date").value;
+      const slot = $("booking-slot").value;
+      const id = $("booking-id").value || null;
+      const conflict = findBookingConflict(date, slot, id);
+      const alertBox = $("booking-conflict-alert");
+      const saveBtn = $("btn-save-booking");
+      if (conflict) {
+        const p = getPartnerById(conflict.partnerId);
+        $("booking-conflict-text").textContent = `Blocked: Conflicts with "${conflict.title}" (${conflict.slot}) booked by ${p.name}.`;
+        alertBox.classList.remove("hidden");
+        saveBtn.disabled = true;
+        saveBtn.classList.add("opacity-50", "cursor-not-allowed");
+      } else {
+        alertBox.classList.add("hidden");
+        saveBtn.disabled = !canWrite();
+        saveBtn.classList.toggle("opacity-50", !canWrite());
+        saveBtn.classList.toggle("cursor-not-allowed", !canWrite());
+      }
+    };
+    $("booking-date").addEventListener("change", checkBookingConflictUI);
+    $("booking-slot").addEventListener("change", checkBookingConflictUI);
+
+    window.openNewBooking = (dateStr = todayStr) => {
+      if (!canWrite()) { toast("Viewers have read-only access.", "info"); return; }
+      $("modal-booking-title").textContent = "New Boat Booking";
+      $("booking-id").value = "";
+      $("booking-date").value = dateStr;
+      $("booking-slot").value = "Morning";
+      $("booking-title").value = "";
+      $("booking-notes").value = "";
+      populatePartnerSelect("booking-partner", state.activePartner?.id);
+      $("btn-delete-booking").classList.add("hidden");
+      $("btn-save-booking").classList.remove("hidden");
+      checkBookingConflictUI();
+      $("modal-booking").classList.remove("hidden");
+    };
+    $("btn-new-booking").addEventListener("click", () => window.openNewBooking(todayStr));
+
+    window.openEditBooking = (id) => {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      $("modal-booking-title").textContent = canWrite() ? "Edit Booking" : "Booking Details";
+      $("booking-id").value = b.id;
+      $("booking-date").value = b.date;
+      $("booking-slot").value = b.slot;
+      $("booking-title").value = b.title;
+      $("booking-notes").value = b.notes || "";
+      populatePartnerSelect("booking-partner", b.partnerId);
+      $("btn-delete-booking").classList.toggle("hidden", !canWrite());
+      $("btn-save-booking").classList.toggle("hidden", !canWrite());
+      checkBookingConflictUI();
+      $("modal-booking").classList.remove("hidden");
+    };
+
+    $("form-booking").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canWrite()) return;
+      const id = $("booking-id").value;
+      const data = {
+        date: $("booking-date").value,
+        slot: $("booking-slot").value,
+        title: $("booking-title").value.trim(),
+        partnerId: $("booking-partner").value,
+        notes: $("booking-notes").value.trim(),
+      };
+      if (findBookingConflict(data.date, data.slot, id || null)) {
+        toast("Cannot save: Slot conflict detected!", "error");
+        return;
+      }
+      if (firebaseReady && db && auth?.currentUser) {
+        const col = collection(db, "artifacts", appId, "public", "data", "bookings");
+        if (id) await updateDoc(doc(col, id), data);
+        else await addDoc(col, data);
+      } else {
+        if (id) {
+          const idx = state.bookings.findIndex(b => b.id === id);
+          if (idx >= 0) state.bookings[idx] = { id, ...data };
+        } else {
+          state.bookings.push({ id: `bk-${Date.now()}`, ...data });
+        }
+        renderAll();
+      }
+      $("modal-booking").classList.add("hidden");
+      toast(id ? "Booking updated!" : "Boat booked successfully!");
+    });
+
+    $("btn-delete-booking").addEventListener("click", async () => {
+      const id = $("booking-id").value;
+      if (!id || !canWrite()) return;
+      if (firebaseReady && db && auth?.currentUser) {
+        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "bookings", id));
+      } else {
+        state.bookings = state.bookings.filter(b => b.id !== id);
+        renderAll();
+      }
+      $("modal-booking").classList.add("hidden");
+      toast("Booking cancelled", "info");
+    });
+
+    // Expense modal
+    const updateSplitPreview = () => {
+      const amt = Number($("expense-amount").value) || 0;
+      const cur = $("expense-currency").value;
+      const conv = convertAmount(amt, cur, state.currency);
+      const split = conv / (state.settings.partners.length || 3);
+      $("expense-split-preview").textContent = fmtMoney(split);
+    };
+    $("expense-amount").addEventListener("input", updateSplitPreview);
+    $("expense-currency").addEventListener("change", updateSplitPreview);
+
+    $("btn-new-expense").addEventListener("click", () => {
+      if (!canWrite()) return;
+      $("modal-expense-title").textContent = "Add Boat Expense";
+      $("expense-id").value = "";
+      $("expense-date").value = todayStr;
+      $("expense-category").value = "Fuel";
+      $("expense-amount").value = "";
+      $("expense-currency").value = state.currency;
+      $("expense-desc").value = "";
+      populatePartnerSelect("expense-paidby", state.activePartner?.id);
+      $("btn-delete-expense").classList.add("hidden");
+      updateSplitPreview();
+      $("modal-expense").classList.remove("hidden");
+    });
+
+    window.openEditExpense = (id) => {
+      const e = state.expenses.find(x => x.id === id);
+      if (!e) return;
+      $("modal-expense-title").textContent = canWrite() ? "Edit Expense" : "Expense Details";
+      $("expense-id").value = e.id;
+      $("expense-date").value = e.date;
+      $("expense-category").value = e.category;
+      $("expense-amount").value = e.amount;
+      $("expense-currency").value = e.currency;
+      $("expense-desc").value = e.description;
+      populatePartnerSelect("expense-paidby", e.paidBy);
+      $("btn-delete-expense").classList.toggle("hidden", !canWrite());
+      updateSplitPreview();
+      $("modal-expense").classList.remove("hidden");
+    };
+
+    $("form-expense").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canWrite()) return;
+      const id = $("expense-id").value;
+      const data = {
+        date: $("expense-date").value,
+        category: $("expense-category").value,
+        amount: parseFloat($("expense-amount").value),
+        currency: $("expense-currency").value,
+        description: $("expense-desc").value.trim(),
+        paidBy: $("expense-paidby").value,
+      };
+      if (firebaseReady && db && auth?.currentUser) {
+        const col = collection(db, "artifacts", appId, "public", "data", "expenses");
+        if (id) await updateDoc(doc(col, id), data);
+        else await addDoc(col, data);
+      } else {
+        if (id) {
+          const idx = state.expenses.findIndex(x => x.id === id);
+          if (idx >= 0) state.expenses[idx] = { id, ...data };
+        } else {
+          state.expenses.push({ id: `exp-${Date.now()}`, ...data });
+        }
+        renderAll();
+      }
+      $("modal-expense").classList.add("hidden");
+      toast(id ? "Expense updated!" : "Expense logged!");
+    });
+
+    $("btn-delete-expense").addEventListener("click", async () => {
+      const id = $("expense-id").value;
+      if (!id || !canWrite()) return;
+      if (firebaseReady && db && auth?.currentUser) {
+        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "expenses", id));
+      } else {
+        state.expenses = state.expenses.filter(x => x.id !== id);
+        renderAll();
+      }
+      $("modal-expense").classList.add("hidden");
+      toast("Expense deleted", "info");
+    });
+
+    // Settings handlers
+    $("btn-add-partner").addEventListener("click", () => {
+      if (!isAdmin()) return;
+      state.settings.partners.push({
+        id: `partner-${Date.now()}`,
+        name: "New Partner",
+        emails: [],
+        role: "Viewer"
+      });
+      renderSettings();
+      lucide.createIcons();
+    });
+
+    window.removePartner = (idx) => {
+      if (!isAdmin()) return;
+      state.settings.partners.splice(idx, 1);
+      renderSettings();
+      lucide.createIcons();
+    };
+
+    $("btn-save-settings").addEventListener("click", async () => {
+      if (!isAdmin()) return;
+      const boatName = $("setting-boat-name").value.trim() || "Kandhu Speedboat";
+      const usdToMvr = parseFloat($("setting-usd-rate").value) || 15.42;
+      const partnerCards = document.querySelectorAll("[data-partner-idx]");
+      const partners = Array.from(partnerCards).map((card, i) => {
+        const existing = state.settings.partners[i];
+        const name = card.querySelector('[data-field="name"]').value.trim() || existing.name;
+        const role = card.querySelector('[data-field="role"]').value;
+        const emails = card.querySelector('[data-field="emails"]').value
+          .split(",")
+          .map(s => s.trim().toLowerCase())
+          .filter(Boolean);
+        return { id: existing.id, name, role, emails };
+      });
+
+      const updated = { boatName, usdToMvr, partners };
+      state.settings = updated;
+
+      if (firebaseReady && db && auth?.currentUser) {
+        try {
+          await setDoc(doc(db, "artifacts", appId, "public", "data", "config", "main"), updated);
+        } catch (err) {
+          toast("Cloud save failed: " + err.message, "error");
+          return;
+        }
+      }
+      renderAll();
+      toast("Settings saved & synced!");
+    });
+
+    // =========================================================================
+    // 10. BOOT APP
+    // =========================================================================
+    window.addEventListener("load", () => {
+      lucide.createIcons();
+      switchView("dashboard");
+      showScreen("auth-screen");
+
+      if (firebaseReady && auth) {
+        onAuthStateChanged(auth, (user) => {
+          if (user && !user.isAnonymous && user.email) {
+            const matched = findPartnerByEmail(user.email);
+            if (matched) {
+              state.user = user;
+              attachFirestoreListeners();
+              enterAppAsPartner(matched, false);
+            }
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
